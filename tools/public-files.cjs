@@ -7,7 +7,7 @@ const path = require("node:path");
 const assets = path.resolve(__dirname, "..", "assets");
 const musicFiles = fs.lstatSync(assets, { throwIfNoEntry: false })?.isDirectory()
   ? fs.readdirSync(assets)
-      .filter((name) => /^song[1-9][0-9]*\.mp3$/.test(name))
+      .filter((name) => /^song[1-9][0-9]*\.mp3$/i.test(name))
       .sort((a, b) => Number(a.slice(4, -4)) - Number(b.slice(4, -4)))
       .map((name) => "assets/" + name)
   : [];

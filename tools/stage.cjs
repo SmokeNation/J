@@ -189,7 +189,7 @@ function validateSources(root = projectRoot) {
 
 function createPlaylistSource(files) {
   const tracks = [...files]
-    .filter((file) => /^assets\/song[1-9][0-9]*\.mp3$/.test(file))
+    .filter((file) => /^assets\/song[1-9][0-9]*\.mp3$/i.test(file))
     .sort((a, b) => Number(a.slice(11, -4)) - Number(b.slice(11, -4)));
   return Buffer.from("window.FLOWERS_PLAYLIST = " + JSON.stringify(tracks) + ";\n");
 }
