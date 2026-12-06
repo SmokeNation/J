@@ -22,13 +22,12 @@
     label.textContent = action;
     button.setAttribute("aria-label", action + " music");
     button.title = action + " music";
-    playIcon.hidden = requested;
-    pauseIcon.hidden = !requested;
+    // SVG elements do not reflect the HTML hidden property. Set the attribute.
+    playIcon.toggleAttribute("hidden", requested);
+    pauseIcon.toggleAttribute("hidden", !requested);
     button.disabled = songs.length === 0;
     previous.disabled = next.disabled = songs.length < 2;
-    status.textContent = message || (songs.length
-      ? "Track " + (track + 1) + " / " + songs.length
-      : "No music added");
+    status.textContent = message || (songs.length ? "" : "No music added");
   }
 
   function load() {
@@ -83,6 +82,20 @@
 
   previous.addEventListener("click", () => skip(-1));
   next.addEventListener("click", () => skip(1));
+
+  // Keep the icon in sync when media is paused or resumed outside our buttons.
+  audio.addEventListener("playing", () => {
+    if (audio.paused) return;
+    requested = true;
+    message = "";
+    render();
+  });
+  audio.addEventListener("pause", () => {
+    if (!audio.paused || audio.ended || !requested) return;
+    requested = false;
+    attempt += 1;
+    render();
+  });
 
   audio.addEventListener("ended", () => {
     if (requested) skip(1);
