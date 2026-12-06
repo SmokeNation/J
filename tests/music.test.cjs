@@ -58,7 +58,7 @@ test("a missing or invalid music file restores the play button", () => {
   click(button);
   audio.dispatchEvent(new Event("error"));
   assert.equal(label.textContent, "Play");
-  assert.equal(status.textContent, "Music unavailable");
+  assert.equal(status.textContent, "Cannot play song1.mp3");
 });
 
 test("a denied playback attempt restores the play button", async () => {
@@ -116,6 +116,7 @@ test("the visible SVG icon follows play, pause, and media events", () => {
   assert.equal(playIcon.hidden, true);
   assert.equal(pauseIcon.hidden, false);
   assert.equal(status.textContent, "");
+  audio.dispatchEvent(new Event("playing"));
   audio.paused = true;
   audio.dispatchEvent(new Event("pause"));
   assert.equal(playIcon.hidden, false);
@@ -127,4 +128,23 @@ test("the visible SVG icon follows play, pause, and media events", () => {
   click(button);
   assert.equal(playIcon.hidden, false);
   assert.equal(pauseIcon.hidden, true);
+});
+
+
+test("four songs play continuously in exact order, including queued pause during handoff", () => {
+  const { audio, button, calls, label } = player(Array.from({length: 4}, (_, i) => "assets/song" + (i+1) + ".mp3"));
+  click(button);
+  audio.dispatchEvent(new Event("playing"));
+  for (let i = 0; i < 4; i++) {
+    ended(audio);
+    audio.paused = true;
+    audio.dispatchEvent(new Event("pause"));
+    assert.equal(label.textContent, "Pause");
+    audio.paused = false;
+    audio.dispatchEvent(new Event("playing"));
+  }
+  assert.deepEqual(calls, [
+    "assets/song1.mp3", "assets/song2.mp3", "assets/song3.mp3",
+    "assets/song4.mp3", "assets/song1.mp3",
+  ]);
 });
