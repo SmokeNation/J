@@ -56,33 +56,6 @@
                 d="M15.9 11.8C16.1 14.1 14.3 16 12.1 16.1C9.8 16.1 7.9 14.4 7.9 12.1C7.8 9.9 9.5 7.9 11.8 7.9C14 7.8 15.8 9.6 15.9 11.8Z M12 2.3L12.1 4.7 M18.9 5L17.3 6.8 M21.6 12.1L19.2 12 M18.8 19L17.1 17.2 M11.8 21.7L11.9 19.2 M4.9 18.8L6.8 17.1 M2.4 11.8L4.8 11.9 M5.1 4.9L6.7 6.8"
               />
             </svg></button>
-          <div class="music-control">
-            <div class="music-buttons" role="group" aria-label="Music controls">
-              <button id="music-prev" class="music-skip" type="button"
-                aria-label="Previous song" title="Previous song">
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  <path d="M6 5v14M19 5L8 12l11 7z" />
-                </svg>
-              </button>
-              <button id="music-toggle" class="music-toggle" type="button"
-                aria-label="Play music" title="Play music">
-                <svg class="music-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  <path d="M9 5l11 7-11 7z" />
-                </svg>
-                <svg class="music-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden>
-                  <path d="M9 5v14M15 5v14" />
-                </svg>
-                <span id="music-label" class="music-label">Play</span>
-              </button>
-              <button id="music-next" class="music-skip" type="button"
-                aria-label="Next song" title="Next song">
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  <path d="M18 5v14M5 5l11 7-11 7z" />
-                </svg>
-              </button>
-            </div>
-            <span id="music-status" class="music-status" role="status"></span>
-          </div>
         </div>
         <audio id="background-music" preload="none" hidden></audio>
       </header>
@@ -121,6 +94,33 @@
             </svg>
           </button>
         </nav>
+        <div class="music-control">
+          <div class="music-buttons" role="group" aria-label="Music controls">
+            <button id="music-prev" class="music-skip" type="button"
+              aria-label="Previous song" title="Previous song">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M6 5v14M19 5L8 12l11 7z" />
+              </svg>
+            </button>
+            <button id="music-toggle" class="music-toggle" type="button"
+              aria-label="Play music" title="Play music">
+              <svg class="music-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M9 5l11 7-11 7z" />
+              </svg>
+              <svg class="music-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden>
+                <path d="M9 5v14M15 5v14" />
+              </svg>
+              <span id="music-label" class="music-label">Play</span>
+            </button>
+            <button id="music-next" class="music-skip" type="button"
+              aria-label="Next song" title="Next song">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M18 5v14M5 5l11 7-11 7z" />
+              </svg>
+            </button>
+          </div>
+          <span id="music-status" class="music-status" role="status"></span>
+        </div>
       </section>
       <svg id="hearts" aria-hidden="true" focusable="false"></svg>
       <div class="garden-wrap" aria-hidden="true">
