@@ -3,4 +3,6 @@
 window.FLOWERS_PLAYLIST = [
   "assets/song1.mp3",
   "assets/song2.mp3",
+  "assets/song3.mp3",
+  "assets/song4.mp3",
 ];
