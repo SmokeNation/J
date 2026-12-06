@@ -14,6 +14,7 @@
   let track = 0;
   let loaded = false;
   let requested = false;
+  let changingTrack = false;
   let attempt = 0;
   let message = "";
 
@@ -31,12 +32,14 @@
   }
 
   function load() {
+    changingTrack = true;
     audio.src = songs[track];
     loaded = true;
   }
 
   function stopWithMessage(text) {
     requested = false;
+    changingTrack = false;
     attempt += 1;
     audio.pause();
     message = text;
@@ -49,7 +52,7 @@
       if (thisAttempt !== attempt || !requested) return;
       stopWithMessage(error.name === "NotAllowedError"
         ? "Tap Play to start"
-        : "Music unavailable");
+        : "Cannot play " + songs[track].split("/").pop());
     });
   }
 
@@ -61,6 +64,7 @@
     load();
     render();
     if (requested) play();
+    else changingTrack = false;
   }
 
   button.addEventListener("click", () => {
@@ -68,6 +72,7 @@
     message = "";
     if (requested) {
       requested = false;
+      changingTrack = false;
       attempt += 1;
       audio.pause();
       render();
@@ -86,12 +91,13 @@
   // Keep the icon in sync when media is paused or resumed outside our buttons.
   audio.addEventListener("playing", () => {
     if (audio.paused) return;
+    changingTrack = false;
     requested = true;
     message = "";
     render();
   });
   audio.addEventListener("pause", () => {
-    if (!audio.paused || audio.ended || !requested) return;
+    if (!audio.paused || audio.ended || changingTrack || !requested) return;
     requested = false;
     attempt += 1;
     render();
@@ -102,7 +108,7 @@
   });
 
   audio.addEventListener("error", () => {
-    if (requested) stopWithMessage("Music unavailable");
+    if (requested) stopWithMessage("Cannot play " + songs[track].split("/").pop());
   });
 
   render();
