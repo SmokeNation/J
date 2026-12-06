@@ -12,6 +12,7 @@ function player(songs = ["assets/song1.mp3", "assets/song2.mp3"]) {
     if (!elements.has(id)) {
       const node = new EventTarget();
       node.setAttribute = (key, value) => { node[key] = value; };
+      node.toggleAttribute = (key, force) => { node[key] = force; };
       elements.set(id, node);
     }
     return elements.get(id);
@@ -21,11 +22,11 @@ function player(songs = ["assets/song1.mp3", "assets/song2.mp3"]) {
   button.querySelector = element;
   const audio = element("background-music");
   const calls = [];
-  audio.play = () => { calls.push(audio.src); return Promise.resolve(); };
-  audio.pause = () => { calls.push("pause"); };
+  audio.play = () => { audio.paused = false; calls.push(audio.src); return Promise.resolve(); };
+  audio.pause = () => { audio.paused = true; calls.push("pause"); };
   const script = fs.readFileSync(path.join(__dirname, "../js/music.js"), "utf8");
   vm.runInNewContext(script, { window: { FLOWERS_PLAYLIST: songs }, document: { getElementById: element } });
-  return { audio, button, calls, previous: element("music-prev"), next: element("music-next"), label: element("music-label"), status: element("music-status") };
+  return { audio, button, calls, playIcon: element(".music-play"), pauseIcon: element(".music-pause"), previous: element("music-prev"), next: element("music-next"), label: element("music-label"), status: element("music-status") };
 }
 
 const click = (button) => button.dispatchEvent(new Event("click"));
@@ -76,7 +77,7 @@ test("skips forward and backward across more than two songs, preserving pause", 
   ]);
   click(previous);
   assert.equal(audio.src, "assets/song10.mp3");
-  assert.equal(status.textContent, "Track 3 / 3");
+  assert.equal(status.textContent, "");
   assert.deepEqual(calls, []);
   click(button);
   click(next);
@@ -104,4 +105,26 @@ test("empty and single-track playlists have appropriate controls", () => {
   click(one.button);
   ended(one.audio);
   assert.deepEqual(one.calls, ["assets/song1.mp3", "assets/song1.mp3"]);
+});
+
+
+test("the visible SVG icon follows play, pause, and media events", () => {
+  const { audio, button, playIcon, pauseIcon, status } = player();
+  assert.equal(playIcon.hidden, false);
+  assert.equal(pauseIcon.hidden, true);
+  click(button);
+  assert.equal(playIcon.hidden, true);
+  assert.equal(pauseIcon.hidden, false);
+  assert.equal(status.textContent, "");
+  audio.paused = true;
+  audio.dispatchEvent(new Event("pause"));
+  assert.equal(playIcon.hidden, false);
+  assert.equal(pauseIcon.hidden, true);
+  audio.paused = false;
+  audio.dispatchEvent(new Event("playing"));
+  assert.equal(playIcon.hidden, true);
+  assert.equal(pauseIcon.hidden, false);
+  click(button);
+  assert.equal(playIcon.hidden, false);
+  assert.equal(pauseIcon.hidden, true);
 });
