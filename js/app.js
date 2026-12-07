@@ -105,6 +105,8 @@
   let initialized = false;
   let elements;
   let noteAnimation;
+  let autoAdvanceTimer;
+  const AUTO_ADVANCE_MS = 20000;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   function getState() {
@@ -156,12 +158,23 @@
     );
   }
 
+  // Auto-advance every 20 seconds; reset the timer after manual navigation.
+  function scheduleAutoAdvance() {
+    window.clearTimeout(autoAdvanceTimer);
+    if (notes.messages.length < 2 || document.hidden) return;
+
+    autoAdvanceTimer = window.setTimeout(() => {
+      if (!document.hidden) changeNote(1);
+    }, AUTO_ADVANCE_MS);
+  }
+
   function changeNote(direction) {
     if (notes.messages.length < 2) return;
     currentIndex =
       (currentIndex + direction + notes.messages.length) %
       notes.messages.length;
     render(true);
+    scheduleAutoAdvance();
   }
 
   function initialize() {
@@ -199,6 +212,8 @@
       }
     });
     render();
+    scheduleAutoAdvance();
+    document.addEventListener("visibilitychange", scheduleAutoAdvance);
   }
 
   window.FlowersNotes = Object.freeze({ getState });
