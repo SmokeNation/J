@@ -110,6 +110,20 @@
   audio.addEventListener("error", () => {
     if (requested) stopWithMessage("Cannot play " + songs[track].split("/").pop());
   });
-
+  // Attempt to play music automatically.
   render();
+
+  if (songs.length) {
+    requested = true;
+    load();
+    render();
+    play();
+  }
+
+  // If autoplay is blocked, start on the first tap.
+  document.addEventListener("click", () => {
+    if (!requested && message === "Tap Play to start") {
+      button.click();
+    }
+  });
 })();
