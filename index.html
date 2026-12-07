@@ -13,6 +13,32 @@
     <title>শুভ জন্মদিন, ঝর্ণা! 🌸 </title>
     <link rel="icon" href="assets/flower.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
+    <style>
+      .local-clock {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 3px;
+        min-width: 0;
+        line-height: 1.25;
+        font-variant-numeric: tabular-nums;
+      }
+      .local-clock-time {
+        color: var(--ink);
+        font-size: 20px;
+        letter-spacing: -0.035em;
+        white-space: nowrap;
+      }
+      .local-clock-date {
+        color: var(--caption);
+        font-size: 11px;
+        letter-spacing: 0;
+      }
+      @media (max-width: 380px) {
+        .local-clock-time { font-size: 17px; }
+        .local-clock-date { font-size: 10px; }
+      }
+    </style>
     <!-- Edit notes.js for the words. The scripts below draw the garden. -->
     <script defer src="notes.js"></script>
     <script defer src="js/gardens.js"></script>
@@ -26,7 +52,10 @@
   <body>
     <main id="paper">
       <header class="masthead">
-        <span class="wordmark"></span>
+        <time id="local-clock" class="local-clock" title="Your local time" hidden>
+          <span id="local-clock-time" class="local-clock-time"></span>
+          <span id="local-clock-date" class="local-clock-date"></span>
+        </time>
         <div class="header-controls">
           <button
             id="theme-toggle"
@@ -136,5 +165,33 @@
         Enable JavaScript to draw the garden and browse the notes.
       </p></noscript
     >
+    <script>
+      (() => {
+        const clock = document.getElementById("local-clock");
+        const time = document.getElementById("local-clock-time");
+        const date = document.getElementById("local-clock-date");
+
+        function updateClock() {
+          const now = new Date();
+          const hours = String(now.getHours()).padStart(2, "0");
+          const minutes = String(now.getMinutes()).padStart(2, "0");
+
+          time.textContent = hours + ":" + minutes;
+          date.textContent = now.toLocaleDateString("en-GB", {
+            weekday: "short",
+            day: "numeric",
+            month: "short"
+          });
+          clock.dateTime = now.toISOString();
+          clock.hidden = false;
+        }
+
+        updateClock();
+        setInterval(updateClock, 1000);
+        document.addEventListener("visibilitychange", () => {
+          if (!document.hidden) updateClock();
+        });
+      })();
+    </script>
   </body>
 </html>
